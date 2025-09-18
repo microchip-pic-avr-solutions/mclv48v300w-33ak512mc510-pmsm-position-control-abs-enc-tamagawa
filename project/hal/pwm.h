@@ -109,7 +109,9 @@
 /*Specify ADC Triggering Point w.r.t PWM Output for sensing Analog Inputs*/ 
 #define ADC_SAMPLING_POINT                  0
 
-#define CCP_TRIGGER_DELAY_MICROSEC      18
+/*Specify PWM compare event trigger for CCP Synchronization */         
+#define CCP_TRIGGER_DELAY_MICROSEC      9
+#define CCP_TRIGGER_POINT      (uint32_t)((CCP_TRIGGER_DELAY_MICROSEC*16*PWM_CLOCK_MHZ)-16)        
         
 /****Bootstrap Capacitor Charging Parameters*/
 /*Specify bootstrap charging time in Seconds (mention at least 0.01Secs)*/

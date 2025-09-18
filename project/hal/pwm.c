@@ -125,17 +125,7 @@ void InitPWMGenerators(void)
     PWMEVTAbits.EVTAOEN = 1;
     
     /* PWM EVENT OUTPUT CONTROL REGISTER B */
-    PWMEVTB     = 0x0000;
-    /* PWM Event Source Selection bits
-     * 010 - PG3 */
-    PWMEVTBbits.EVTBPGS = 0;
-    /* PWM Event Selection bits
-     * 01001 - ADC Trigger 1 signal*/
-    PWMEVTBbits.EVTBSEL = 9;//0b0110;
-    /* PWM Event Output Enable bit 
-     * 1 Event output signal is output on the PWMEy pin */
-    PWMEVTBbits.EVTBOEN = 1;
-    
+    PWMEVTB     = 0x0000;    
 
     /* PWM EVENT OUTPUT CONTROL REGISTER C */
     PWMEVTC     = 0x0000;
@@ -1216,7 +1206,7 @@ void InitPWMGenerator3 (void)
 
     /* Initialize PWM GENERATOR 3 TRIGGER A REGISTER */
     
-    PG3TRIGA     = (uint32_t)((CCP_TRIGGER_DELAY_MICROSEC*8*PWM_CLOCK_MHZ)-16);
+    PG3TRIGA     = CCP_TRIGGER_POINT;
     /* Initialize PWM GENERATOR 3 TRIGGER B REGISTER */
     PG3TRIGB     = 0x0000;
     /* Initialize PWM GENERATOR 3 TRIGGER C REGISTER */

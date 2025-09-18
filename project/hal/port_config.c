@@ -266,26 +266,24 @@ void MapGPIOHWFunction(void)
     _RP48R = 19;
     
     
-    /** AM485 Interface */
-    /* UART_RX : XPRO2_I2C_SDA(J13 Pin #11) : DIM:097 - PIN #59(5V) : RP40/SDA3/IOMAF7/RC7 */       
-    /* UART_TX : XPRO2_I2C_SCL(J13 Pin #12) : DIM:099 - PIN #58(5V) : RP39/SCL3/RC6 */
+    /** ADM485 Interface 
+        Re-map UART2 Channels to the device pins connected to the following 
+        pins on the Motor Control Development Board. 
+        UART2_RX : XPRO2_I2C_SDA(J13 Pin #11) : DIM:097 - PIN #59(5V) : RP40/SDA3/IOMAF7/RC7      
+        UART2_TX : XPRO2_I2C_SCL(J13 Pin #12) : DIM:099 - PIN #58(5V) : RP39/SCL3/RC6 */
     _U2RXR = 40;
     _RP39R = 21;
     TRISCbits.TRISC7 = 1;
-    /*ADM485 DE pin */
-    /*XPRO1_SPI_MISO (J11 ? Pin #17) : DIM 110 - PIN#16(5V) CVDTX23/RP69/RE4*/
-    TRISEbits.TRISE4 = 0;
-     
-    RPOR32bits.RP130R = 61; //RPn tied to PWM Event A Output
-    _INT1R = 167; //RPV1
     
-    /*XPRO1_SPI_MISO (J11 ? Pin #17) : DIM 110 - PIN#16(5V) CVDTX23/RP69/RE4*/
-    _RP69R = 39;
+    /* ADM485 DE pin */
+    /* XPRO2_GPIO1(J13 ? Pin #5): DIM:085 52 RP98/APWM4H/IOMBD11/RG1*/
+    _RP98R = 39; //Re-map SCCP1 Output to RP98 
+    TRISGbits.TRISG1 = 0;
     
-    TRISAbits.TRISA13 = 0;//CVDAN13/RP14/RA13 
-    _RP14R = 61;   
-    /* XPRO1_SPI_SS_A (J11 ? Pin #15) DIM 106: CVDAN14/CMP1D/RP15/RA14 */
-    _RP15R = 62;//PEVTB 62 RPn tied to PWM Event B Output
+    /* Pin remapping for CCP Synchronization */
+    _RP130R = 61; //Map PWM Event A Output to virtual pin RP130R(RPV1)
+    _INT1R = 167; //Map RPV1 to External Interrupt 1(INT1)  
+    
 }
 
 /**

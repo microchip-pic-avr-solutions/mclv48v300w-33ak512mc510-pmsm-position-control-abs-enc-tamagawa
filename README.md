@@ -78,27 +78,28 @@ This section describes the hardware setup required for the demonstration.
 4. The ELVM6020V24EH-M17-HD Leadshine Servo Motor is equipped with a power-off brake. Connect the brake terminals to a 24 V DC supply to disengage the brake.
      <p align="left" >
       <img  src="images/brake_cable.jpg" width="300"></p>
-5. Interface the encoder signals from the motor to the XPRO2 pins on the Development Board through an RS485 transceiver (ADM485), as shown in the table below. </p>
+5. Interface the encoder signals from the motor to the XPRO2 (**J13**) pins on the Development Board through an RS485 transceiver (ADM485), as shown in the table below. </p>
     Development Board to ADM485 Connections
 
     |Development Board|ADM485 Pin|
-    |:---:|:----------------------:|
+    |:---|:-----------------|
     |+5V|	Vcc|
     |GND| GND| 
-    |XPRO2 Pin #12 (UART-TX)	| DI	|
-    |XPRO2 Pin #11 (UART-RX) | RO |	
-    |XPRO1 Pin #17 (Enable)| <span style="text-decoration:overline;">RE</span> DE |	
+    |XPRO2 Pin-12 (UART-TX)	| DI	|
+    |XPRO2 Pin-11 (UART-RX) | RO |	
+    |XPRO2 Pin-5 (Enable)| <span style="text-decoration:overline;">RE</span> DE |	
 
      Encoder Signal Connections
 
-     | Encoder Signal|  Connection |
-     |:----------:|:----------:|
-     |SD+| ADM485 Driver Output A|
-     |SD-| ADM485 Driver Output B |
-     |VCC	|Power Supply 5V|
-     |GND |Power Supply Ground |
-     |BAT+ |External Battery +ve (3.7V)|
-     |BAT- |External batery -ve|
+     | Encoder | |  Connection |
+     |:----------:|:----------|:----------|
+     | Signal  |[CABLE-BMAD1M5-223](https://www.leadshine.com/product-detail/CABLE-BMAD1M5-223%20(PJ)%20ROHS.html) (Color, Pin) | |
+     |SD+| Blue (Pin 4) |ADM485 Driver Output A|
+     |SD-| Blue-Black (Pin 5) | ADM485 Driver Output B |
+     |VCC	|Black (Pin 2)|Power Supply 5V|
+     |GND |Black-White (Pin 3)|Power Supply Ground |
+     |BAT+ |Red (Pin 6) |External Battery +ve (3.7V)|
+     |BAT- |Red-White (Pin 7)|External batery -ve|
 
      > **Note:**  Battery connection is required only for operating in multi-turn absolute data mode.
      </br>
@@ -351,6 +352,7 @@ Carries the Data ID information
 
 
 #### 2. Status Field
+Carries the diagnostic information
   <p align="left">
      <img  src="images/SFbit.jpg" width="400"></p>
 Encoder error
@@ -370,7 +372,7 @@ Communication alarm
 - ALMC : Encoder error and alarm data. ALMC bit structure:
   <p align="left">
      <img  src="images/ALMC.png" width="500"></p>
-The structure of each data field is as shown below
+The structure of each data field is shown below:
   <p align="left">
      <img  src="images/DFbit.jpg" width="400"></p>
 
