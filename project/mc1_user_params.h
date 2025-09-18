@@ -97,6 +97,7 @@ extern "C" {
  * operation(ENCODER_OPERATION_MODE = 3)must be performed to clear the Battery Error flag.
  * 
  * 3 = RESET ALL ERROR OPERATION: Clears all error flags 
+ *     (Set the ENCODER_OPERATION_MODE as 3 and press the start button for Reset operation)
  */
 #define ENCODER_OPERATION_MODE   1 
     

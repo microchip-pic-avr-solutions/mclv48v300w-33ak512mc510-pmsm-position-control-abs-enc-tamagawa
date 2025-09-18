@@ -227,9 +227,13 @@ void MCAPP_MC1ControlSchemeConfig(MC1APP_DATA_T *pMCData)
     {
         pControlScheme->encoder.mode = SINGLE_TURN_ABSOLUTE;
     }
-    else 
+    else if(ENCODER_OPERATION_MODE == 2)
     {
         pControlScheme->encoder.mode = MULTI_TURN_ABSOLUTE;
+    }
+    else
+    {
+        pControlScheme->encoder.mode = RESET_ALL_ERRORS;
     }
     MCAPP_TamagawaEncoder_Config(&pControlScheme->encoder);
     
