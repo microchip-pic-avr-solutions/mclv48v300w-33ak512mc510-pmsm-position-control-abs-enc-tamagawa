@@ -41,9 +41,10 @@ To clone or download this application firmware on GitHub,
      - Encoder Cable: [CABLE-BMAD1M5-223](https://www.leadshine.com/product-detail/CABLE-BMAD1M5-223%20(PJ)%20ROHS.html)
      - Brake Cable: [CABLE-SCD1M5-113](https://www.leadshine.com/product-detail/servo-motor/servo/CABLE-SCD1M5-113.html)
      - Motor Power Cable: [CABLE-RZD1M5-143](https://www.leadshine.com/product-detail/servo-motor/servo/CABLE-RZD1M5-143.html)
+ - RS-485 Transceiver ADM485  
 
 > **Note:** </br>
-> All items listed above except Leadshine Servo Motor (ELVM6020V24FH-B25-HD) are available at [microchip DIRECT](https://www.microchipdirect.com/)
+> Items [(EV18H47A)](https://www.microchip.com/en-us/development-tool/ev18h47a), [(EV67N21A)](https://www.microchip.com/en-us/development-tool/ev67n21a) and [(AC002013)](https://www.microchipdirect.com/dev-tools/AC002013) are available at [microchip DIRECT](https://www.microchipdirect.com/)
 
 </br>
 
