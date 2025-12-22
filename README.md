@@ -27,9 +27,9 @@ To clone or download this application firmware on GitHub,
 ### 2.2 Software Tools Used for Testing the firmware
 
 - MPLAB® X IDE **v6.25** 
-- Device Family Pack (DFP): **dsPIC33AK-MC_DFP v1.2.125**
-- Curiosity/Starter Kits Tool Pack : **PKOB4_TP v1.19.1503**
-- MPLAB® XC-DSC Compiler **v3.21**
+- Device Family Pack (DFP): **dsPIC33AK-MC_DFP v1.4.172**
+- Curiosity/Starter Kits Tool Pack : **PKOB4_TP v1.22.1668**
+- MPLAB® XC-DSC Compiler **v3.30**
 - MPLAB® X IDE Plugin: **X2C-Scope v1.7.0** 
 > **Note:** </br>
 >The software used for testing the firmware prior to release is listed above. It is recommended to use these or later versions of the tool for building the firmware. All previous versions of Device Family Packs (DFP) and Tool Packs can be downloaded from [Microchip Packs Repository.](https://packs.download.microchip.com/)
@@ -126,7 +126,7 @@ This section describes the hardware setup required for the demonstration.
       <p align="left">
      <img  src="images/mclvpkob4.jpg" width="300"></p>
 
- 9. Alternatively, connect the Microchip programmer/debugger MPLAB® PICkit™ 5 In-Circuit Debugger[(PG164150)](https://www.microchip.com/en-us/development-tool/pg164150) between the Host PC used for programming the device and the **ICSP header J9** on the development board (as shown). Ensure that PICkit 5 is oriented correctly before proceeding.
+     Alternatively, connect the Microchip programmer/debugger MPLAB® PICkit™ 5 In-Circuit Debugger[(PG164150)](https://www.microchip.com/en-us/development-tool/pg164150) between the Host PC used for programming the device and the **ICSP header J9** on the development board (as shown). Ensure that PICkit 5 is oriented correctly before proceeding.
       <p align="left">
        <img  src="images/mclvprogramming.PNG" width="300"></p>
        
@@ -201,16 +201,16 @@ Follow the below instructions, step by step, to set up and run the motor control
 
      > **Note:** The brake circuit in MCLV-48V-300W Development Board is not populated by default. Refer to **Point 6** in the [Hardware Setup](#3-hardware-setup) section for details on the required hardware configuration.
 
+> **Note**: Feedforward control can be optionally enabled by defining the macros <code>SPEED_LOOP_FEEDFORWARD</code> in <code>CURRENT_LOOP_FEEDFORWARD</code> in  **foc.c** (pmsm.X > Source Files > foc) to improve speed-loop and current-loop tracking performance.
 
-
-4. Right-click on the project **pmsm.X** and select **Properties** to open its **Project Properties** Dialog. Click the **Conf:[default]** category to reveal the general project configuration information. The development tools used for testing the firmware are listed in section [2.2 Software Tools Used for Testing the firmware.](#22-software-tools-used-for-testing-the-firmware)
+5. Right-click on the project **pmsm.X** and select **Properties** to open its **Project Properties** Dialog. Click the **Conf:[default]** category to reveal the general project configuration information. The development tools used for testing the firmware are listed in section [2.2 Software Tools Used for Testing the firmware.](#22-software-tools-used-for-testing-the-firmware)
 
      In the **Conf:[default]** category window: 
      - Ensure the selected **Device** is **dsPIC33AK512MC510.**
      - Select the **Connected Hardware Tool** to be used for programming and debugging. 
-     - Select the specific Device Family Pack (DFP) from the available list of **Packs.** In this case, **dsPIC33AK-MC_DFP 1.2.125** is selected. 
+     - Select the specific Device Family Pack (DFP) from the available list of **Packs.** In this case, **dsPIC33AK-MC_DFP v1.4.172** is selected. 
      - Select the specific **Compiler Toolchain** from the available list of **XC-DSC** compilers. 
-     In this case, **XC-DSC(v3.21)** is selected.
+     In this case, **XC-DSC(v3.30)** is selected.
      - After selecting Hardware Tool and Compiler Toolchain, Device Pack, click the button **Apply**
 
      Please ensure that the selected MPLAB® XC-DSC Compiler and Device Pack support the device configured in the firmware
@@ -218,7 +218,7 @@ Follow the below instructions, step by step, to set up and run the motor control
      <p align="left">
      <img  src="images/projectpropertiessettings.png" width="500"></p>
 
-5. Ensure that the checkbox **Load symbols when programming or building for production (slows process)** is checked under the **Loading** category of the **Project Properties** window.       
+6. Ensure that the checkbox **Load symbols when programming or building for production (slows process)** is checked under the **Loading** category of the **Project Properties** window.       
         
       <p align="left">
       <img  src="images/loadvariables.png" width="500"></p>
@@ -232,19 +232,19 @@ Follow the below instructions, step by step, to set up and run the motor control
            
       <p align="left">
       <img  src="images/embedded_legacy.png" width="500"></p>
-6. To build the project (in this case, **pmsm.X**) and program the device dsPIC33AK512MC510, click **Make and Program Device Main project** on the toolbar
+7. To build the project (in this case, **pmsm.X**) and program the device dsPIC33AK512MC510, click **Make and Program Device Main project** on the toolbar
     <p align="left">
     <img  src="images/deviceprogramming.png" width="600"></p>
   
-7. If the device is successfully programmed, **LED1 (LD2)** will be **blinking**, indicating that the dsPIC® DSC is enabled.
+8. If the device is successfully programmed, **LED1 (LD2)** will be **blinking**, indicating that the dsPIC® DSC is enabled.
     <p align="left">
      <img  src="images/LED1.png" width="200"></p>
 
-8. Run or stop the motor by pressing the push button **SW1.**. The LED **LED2(LD3)** is turned **ON** to show the button is pressed to start the motor.
+9. Run or stop the motor by pressing the push button **SW1.**. The LED **LED2(LD3)** is turned **ON** to show the button is pressed to start the motor.
      <p align="left">
      <img  src="images/LED2_SW1.png" width="450"></p>
 
-9. Press the push button **SW2** to toggle the position command mode:
+10. Press the push button **SW2** to toggle the position command mode:
 
      - In Tracking Mode (<code>POSITION_COMMAND_MODE</code> = 0), the motor position follows the potentiometer **(POT1)** input.
 
@@ -253,7 +253,7 @@ Follow the below instructions, step by step, to set up and run the motor control
           <p align="left">
           <img  src="images/POT_SW2.png" width="350"></p> 
 
-10. Press the push button **SW1** to stop the motor.
+11. Press the push button **SW1** to stop the motor.
 
 
 
@@ -421,7 +421,7 @@ For additional information, refer following documents or links.
 1. Position Control of Permanent Magnet Synchronous Motors (DS70005608A)
 2. MCLV-48V-300W Development Board User’s Guide [(DS50003297)](https://ww1.microchip.com/downloads/aemDocuments/documents/MCU16/ProductDocuments/UserGuides/Motor-Control-Low-Voltage-48V-300W-Inverter-Board-Users-Guide-DS50003297.pdf)
 3. dsPIC33AK512MC510 Motor Control Dual In-Line Module (DIM) Information Sheet [(DS70005553)](https://ww1.microchip.com/downloads/aemDocuments/documents/MCU16/ProductDocuments/InformationSheet/dsPIC33AK512MC510-Motor-Control-Dual-In-Line-Module-DIM-Information-Sheet-DS70005553.pdf)
-4. dsPIC33AK512MPS512 Family datasheet [(DS7000xxxx)]()
+4. dsPIC33AK512MPS512 Family datasheet [(DS70005591)](https://ww1.microchip.com/downloads/aemDocuments/documents/MCU16/ProductDocuments/DataSheets/dsPIC33AK512MPS512-Family-Data-Sheet-DS70005591.pdf)
 5. MPLAB® X IDE User’s Guide [(DS50002027)](https://ww1.microchip.com/downloads/en/DeviceDoc/50002027E.pdf) or [MPLAB® X IDE help](https://microchipdeveloper.com/xwiki/bin/view/software-tools/x/)
 6. [MPLAB® X IDE installation](http://microchipdeveloper.com/mplabx:installation)
 7. [MPLAB® XC-DSC Compiler installation](https://developerhelp.microchip.com/xwiki/bin/view/software-tools/xc-dsc/install/)

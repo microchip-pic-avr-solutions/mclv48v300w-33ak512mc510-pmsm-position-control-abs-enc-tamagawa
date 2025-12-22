@@ -97,7 +97,7 @@ extern "C" {
  * operation(ENCODER_OPERATION_MODE = 3)must be performed to clear the Battery Error flag.
  * 
  * 3 = RESET ALL ERROR OPERATION: Clears all error flags 
- *     (Set the ENCODER_OPERATION_MODE as 3 and press the start button for Reset operation)
+ *     (Set the ENCODER_OPERATION_MODE as 3 and program the device)
  */
 #define ENCODER_OPERATION_MODE   1 
     
@@ -144,7 +144,7 @@ extern "C" {
 /* Maximum acceleration/deceleration limit (unit : rad/s^2)*/
 #define SCURVE_PROFILE_MAX_ACCELERATION   2000.0f 
 /* Maximum jerk limit (unit : rad/s^3)*/
-#define SCURVE_PROFILE_MAX_JERK           10000.0f
+#define SCURVE_PROFILE_MAX_JERK           20000.0f
 
 /* Trapezoidal profile parameters */
 /* Maximum velocity limit (unit : RPM)*/
@@ -155,7 +155,7 @@ extern "C" {
 #define TRAPEZOIDAL_PROFILE_MAX_DECELERATION   2000.0f   
 
 /* Ramp profile parameters */
-#define RAMP_PROFILE_MAX_VELOCITY     200.0f
+#define RAMP_PROFILE_MAX_VELOCITY     400.0f
     
 /* Delay for repeat motion in seconds */  
 #define REPEAT_MOTION_DELAY_SEC  0.4f

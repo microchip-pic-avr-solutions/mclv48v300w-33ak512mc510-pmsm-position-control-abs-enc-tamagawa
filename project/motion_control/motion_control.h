@@ -71,7 +71,27 @@ void MCAPP_MotionControlInit (MCAPP_LOAD_T *);
 void MCAPP_MotionControlStateMachine (MCAPP_LOAD_T *);
 
 void MCAPP_ResetProfile (MCAPP_MOTION_CONTROL_T *);
+
+/**
+* @brief Executes a jog motion between two defined positions.
+*/
 void MCAPP_ProfileJog (MCAPP_LOAD_T *, float, float);
+/**
+ * @brief Issues a point-to-point move command to a new target position.
+ */
+void MCAPP_ProfileMovetoCommand (MCAPP_MOTION_CONTROL_T *, float);
+/**
+ * @brief Issues a real-time tracking (follow) command for continuous position updates.
+ */
+void MCAPP_ProfileFollowCommand (MCAPP_MOTION_CONTROL_T *, float);
+
+/**
+ * @brief Initiates stopping of the motion profile. 
+ */
+inline static void MCAPP_ProfileStop (MCAPP_MOTION_CONTROL_T *pMotionControl)
+{
+    pMotionControl->stopCmd = 1;
+}
 
 int16_t MCAPP_IsLoadReadyToStart (MCAPP_LOAD_T *);
 int16_t MCAPP_IsLoadReadyToStop (MCAPP_LOAD_T *);

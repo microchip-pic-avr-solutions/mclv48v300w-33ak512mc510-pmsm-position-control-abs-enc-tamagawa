@@ -167,7 +167,7 @@ void MC_ControllerPIUpdate(MC_PI_T *pPI, int8_t extSatState)
     /* Parallel form implementation of PI controller */
     error  = pPI->inReference - pPI->inMeasure;
     
-    outUnsat  = pstateVar->integrator + pParam->kp * error ;
+    outUnsat  = pstateVar->integrator + pParam->kp * error + pPI->feedForwardTerm;
 
     if( outUnsat > pParam->outMax )
     {

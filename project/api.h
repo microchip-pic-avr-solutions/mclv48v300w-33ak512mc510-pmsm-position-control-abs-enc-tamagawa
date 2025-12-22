@@ -66,30 +66,31 @@ extern "C" {
 
 typedef struct
 {
-uint8_t 
-    controlMode,         // Motor control mode selection
-    profileMode,         // Position command mode: tracking or repeat
-    motionProfile;       // Motion profile type (Flat, Ramp, Trapezoidal, S-Curve)
+    uint8_t
+        enableMotionParamUpdate, // Enable (1) or disable (0) motion parameter update from API data input
+        controlMode,         // Motor control mode selection
+        profileMode,         // Position command mode: tracking or repeat
+        motionProfile;       // Motion profile type (Flat, Ramp, Trapezoidal, S-Curve)
 
-/* Position command inputs */
-float
-    positionCmdDegree1,  // First target position in degrees (start position)
-    positionCmdDegree2;  // Second target position in degrees (end position)
+    /* Position command inputs */
+    float
+        positionCmdDegree1,  // First target position in degrees (start position)
+        positionCmdDegree2;  // Second target position in degrees (end position)
 
-/* Motion profile parameters */
-float
-    MaxAcceleration,     // Maximum acceleration in rad/s^2
-    MaxDeceleration,     // Maximum deceleration in rad/s^2
-    MaxVelocity,         // Maximum velocity in RPM
-    MaxJerk;             // Maximum jerk in rad/s^3
+    /* Motion profile parameters */
+    float
+        MaxAcceleration,     // Maximum acceleration in rad/s^2
+        MaxDeceleration,     // Maximum deceleration in rad/s^2
+        MaxVelocity,         // Maximum velocity in RPM
+        MaxJerk;             // Maximum jerk in rad/s^3
 
-/* Real-time reference and feedback values */
-float
-    positionRefDegree,   // Position reference in degrees 
-    positionMeasureDegree, // Actual position in degrees (from encoder)
-    speedRefRPM,         // Speed reference in RPM 
-    speedMeasRPM;        // Measured motor speed in RPM
-    
+    /* Real-time reference and feedback values */
+    float
+        positionRefDegree,   // Position reference in degrees 
+        positionMeasureDegree, // Actual position in degrees (from encoder)
+        speedRefRPM,         // Speed reference in RPM 
+        speedMeasRPM;        // Measured motor speed in RPM
+
 }MCAPP_API_DATA_T;
 
 // </editor-fold>

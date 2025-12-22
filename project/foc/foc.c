@@ -70,6 +70,17 @@ static void MCAPP_CalculateModulationSiganl(MC_ABC_T *, MC_ABC_T *, float );
 
 // </editor-fold>
 
+// <editor-fold defaultstate="expanded" desc="Definitions ">
+
+/* Define SPEED_LOOP_FEEDFORWARD to enable torque feed-forward in the speed loop
+ *  for improved dynamic response. */
+#undef SPEED_LOOP_FEEDFORWARD
+
+/* Define CURRENT_LOOP_FEEDFORWARD to enable voltage feed-forward in the current 
+ * loop for improved current tracking performance. */
+#undef CURRENT_LOOP_FEEDFORWARD
+
+// </editor-fold>
 
 /**
 * <B> Function: void MCAPP_FOCInit(MCAPP_FOC_T *)  </B>
@@ -153,8 +164,8 @@ void MCAPP_FOCStateMachine(MCAPP_FOC_T *pFOC)
             pFOC->commutationAngle = 0;           
             
             /* Calculate sin and cos of theta (angle) */		
-            pFOC->sincosTheta.sin = sin(pFOC->commutationAngle);
-            pFOC->sincosTheta.cos = cos(pFOC->commutationAngle); 
+            pFOC->sincosTheta.sinx = sin(pFOC->commutationAngle);
+            pFOC->sincosTheta.cosx = cos(pFOC->commutationAngle); 
             pFOC->vdq.d = pCtrlParam->lockVoltage;
             pFOC->vdq.q = 0;
             
@@ -214,12 +225,15 @@ void MCAPP_FOCStateMachine(MCAPP_FOC_T *pFOC)
             /* Execute Speed Loop - Generate Iq Reference */            
             pFOC->piSpeed.inMeasure = pFOC->estimatorInterface.speedMech.RPM;          
             pFOC->piSpeed.inReference = pCtrlParam->speedRef;
-            MC_ControllerPIUpdate(&pFOC->piSpeed, 0);
+#ifdef SPEED_LOOP_FEEDFORWARD
+            pFOC->piSpeed.feedForwardTerm = (pFOC->pMotor->J * pCtrlParam->motionProfile_accRef)/pFOC->pMotor->KT ;
+#endif
+            MC_ControllerPIUpdate(&pFOC->piSpeed, pFOC->piIq.stateVar.satState);
             pCtrlParam->iqRef = pFOC->piSpeed.output;      
             
             /* Generate Id Reference */
             pCtrlParam->idRef = 0 ;
-            
+                
             MCAPP_FOCForwardPath(pFOC);
             
             if(pFOC->encoder.encState == ENC_ERROR)
@@ -279,15 +293,19 @@ static void MCAPP_FOCFeedbackPath(MCAPP_FOC_T *pFOC)
 *
 */
 static void MCAPP_FOCForwardPath(MCAPP_FOC_T *pFOC)
-{
+{    
     float vqSquaredLimit, vdSquared;
     
     /** Execute inner current control loops */
     /* Execute PI Control of D axis. */
     pFOC->piId.inMeasure = pFOC->idq.d;          
     pFOC->piId.inReference = pFOC->ctrlParam.idRef;
+#ifdef CURRENT_LOOP_FEEDFORWARD
+    float we = pFOC->ctrlParam.speedRef * RPM_TO_RAD_PER_SEC * pFOC->pMotor->polePairs;
+    pFOC->piId.feedForwardTerm = -pFOC->pMotor->Lq * we * pFOC->ctrlParam.iqRef;
+#endif
     MC_ControllerPIUpdate(&pFOC->piId, 0);
-    pFOC->vdq.d = pFOC->piId.output;
+    pFOC->vdq.d = pFOC->piId.output ;         
     
     /* Generate Q axis current reference based on available voltage and D axis
        voltage */
@@ -299,13 +317,16 @@ static void MCAPP_FOCForwardPath(MCAPP_FOC_T *pFOC)
     
     /* Execute PI Control of Q axis current. */  
     pFOC->piIq.inMeasure = pFOC->idq.q;          
-    pFOC->piIq.inReference  = pFOC->ctrlParam.iqRef;  
+    pFOC->piIq.inReference  = pFOC->ctrlParam.iqRef; 
+#ifdef CURRENT_LOOP_FEEDFORWARD    
+    pFOC->piIq.feedForwardTerm = we * pFOC->pMotor->Ke + pFOC->pMotor->Ld *we * pFOC->ctrlParam.idRef;
+#endif    
     MC_ControllerPIUpdate(&pFOC->piIq, 0);
     pFOC->vdq.q = pFOC->piIq.output;
     
     /* Calculate sin and cos of theta (angle) */		
-    pFOC->sincosTheta.sin = sin(pFOC->commutationAngle);
-    pFOC->sincosTheta.cos = cos(pFOC->commutationAngle); 
+    pFOC->sincosTheta.sinx = sin(pFOC->commutationAngle);
+    pFOC->sincosTheta.cosx = cos(pFOC->commutationAngle); 
 
     /* Perform inverse Clarke and Park transforms and generate phase voltages.*/
     MC_TransformParkInverse(&pFOC->vdq, &pFOC->sincosTheta, &pFOC->valphabeta);

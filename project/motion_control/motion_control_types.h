@@ -105,6 +105,7 @@ typedef struct
         profileSelect,      /* Selected motion profile (e.g., S-curve, trapezoidal, ramp) */
         profileComplete,    /* Flag indicating completion of the current profile */
         profileMode,        /* Mode of profile (e.g., Repeat motion mode, Continously follow the reference) */
+        stopCmd,            /* Motion stop command */
         jogSwap;            /* Flag for jog swap operation */
     
     uint32_t
@@ -120,12 +121,15 @@ typedef struct
     MCAPP_RAMP_PROFILE_T
         rampProfile;        /* Ramp motion profile structure */
     
+    MCAPP_SOFT_RAMP_PROFILE_T
+        sRampProfile;
+    
     MC1APP_BRAKING_T
         brake;
     
     float
         positionCmdRadian,      /* Commanded target position in radians */
-        motionTargetPosition,   /* Commanded target position in QEI counts */
+        motionTargetPosition,   /* Commanded target position in Degrees */
         qeiCountToRad,          /* Conversion factor from QEI counts to radians */
         radToQeiCount,          /* Conversion factor from radians to QEI counts */
         trackingCmdOffset,      /* Position command ramp offset (tracking mode) */
@@ -140,8 +144,9 @@ typedef struct
         
     float
         *pReferencePosition,    /* Pointer to reference (commanded) position variable */
-        *pSpeedFeedforward;     /* Pointer to speed feed-forward variable */
-    
+        *pSpeedFeedforward,     /* Pointer to speed feed-forward variable */
+        *pAccFeedforward;       /* Pointer to acceleration feed-forward variable */
+            
 }MCAPP_MOTION_CONTROL_T;
 
 // </editor-fold>

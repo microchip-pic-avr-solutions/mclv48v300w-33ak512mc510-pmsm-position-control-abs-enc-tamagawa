@@ -63,6 +63,7 @@ extern "C" {
         
 #define SQRT_3         1.732050807568877f  /* sqrt(3) */
 #define Q15_MAX        32767.0f
+#define Q14_MAX        16384.0f
 #define Q30_MAX        1073741824.0f
   
 #define DEGREE_TO_RADIAN    (float)(M_PI/180.0f)

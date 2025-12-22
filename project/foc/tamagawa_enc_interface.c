@@ -87,12 +87,12 @@ static void TransmitService(uint8_t* ,uint8_t);
 
 // </editor-fold>
 
-
 /**
-* <B> Function: MCAPP_TamagawaEncoderInterfaceStep(MCAPP_TAMAGAWA_ENCODER_T*) </B>
+* <B> Function: MCAPP_TamagawaEncoderService(MCAPP_TAMAGAWA_ENCODER_T*) </B>
 *
-* @brief This function processes the data from Tamagawa absolute encoder and updates
-* the parameters, including position, speed, and commutation angle.
+* @brief Executes the Tamagawa absolute encoder service routine.
+* This function processes the data from Tamagawa absolute encoder and updates
+* the parameters.
 *
 * This function provides a reference implementation for:
 * - Obtaining single-turn or multi-turn absolute position
@@ -103,13 +103,12 @@ static void TransmitService(uint8_t* ,uint8_t);
 * @param Pointer to the data structure containing Tamagawa encoder interface parameters.
 * @return None.
 * @example
-* <CODE> MCAPP_TamagawaEncoderInterfaceStep(&encoder); </CODE>
+* <CODE> MCAPP_TamagawaEncoderService(&encoder); </CODE>
 *
 */
-void MCAPP_TamagawaEncoderInterfaceStep(MCAPP_TAMAGAWA_ENCODER_T *pEncoder)
+void MCAPP_TamagawaEncoderService(MCAPP_TAMAGAWA_ENCODER_T *pEncoder)
 {
-    const MCAPP_MOTOR_T *pMotor = pEncoder->pMotor;    
-
+    
     switch (pEncoder->encState)
     {
         case ENC_INIT:
@@ -266,7 +265,7 @@ void MCAPP_TamagawaEncoderInterfaceStep(MCAPP_TAMAGAWA_ENCODER_T *pEncoder)
     pEncoder->encoderError.multiTurnOrBatteryError 
             = (bool)(pEncoder->tamagawa.response.SF & ENC_ERR_MULTITURN_OR_BATTERY);     
     pEncoder->encoderError.parityError 
-            = (bool)(pEncoder->tamagawa.response.SF & ALARM_PARITY_ERROR);     
+            = (bool)(pEncoder->tamagawa.response.SF & ALARM_PARITY_ERROR);  
     
     /* Get single-turn position count */
     pEncoder->singleTurnPositionCount = pEncoder->tamagawa.response.ABS;
@@ -289,6 +288,24 @@ void MCAPP_TamagawaEncoderInterfaceStep(MCAPP_TAMAGAWA_ENCODER_T *pEncoder)
         }
         pEncoder->positionCounterValuePrev = pEncoder->singleTurnPositionCount;
     }
+
+}
+
+/**
+* <B> Function: MCAPP_TamagawaEncoderInterfaceStep(MCAPP_TAMAGAWA_ENCODER_T*) </B>
+*
+* @brief Executes the encoder interface algorithm to compute the
+* mechanical position, speed, and electrical commutation angle.
+*
+* @param Pointer to the data structure containing Tamagawa encoder interface parameters.
+* @return None.
+* @example
+* <CODE> MCAPP_TamagawaEncoderInterfaceStep(&encoder); </CODE>
+*
+*/
+void MCAPP_TamagawaEncoderInterfaceStep(MCAPP_TAMAGAWA_ENCODER_T *pEncoder)
+{
+    const MCAPP_MOTOR_T *pMotor = pEncoder->pMotor;    
       
     pEncoder->positionCountOut = ( pEncoder->rotationCount * pEncoder->CPR)+ 
             pEncoder->singleTurnPositionCount +

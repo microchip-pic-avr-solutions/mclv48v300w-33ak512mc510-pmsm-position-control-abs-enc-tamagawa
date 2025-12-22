@@ -67,6 +67,14 @@ typedef enum
     RAMP_PROFILE_COMPLETE = 2,
             
 }MOTION_RAMP_STATE_T;
+
+typedef enum
+{
+    SRAMP_PROFILE_INIT = 0,
+    SRAMP_PROFILE_CONST_SPEED = 1,
+    SRAMP_PROFILE_COMPLETE = 2,
+            
+}MOTION_SRAMP_STATE_T;
     
 typedef enum
 {
@@ -102,8 +110,9 @@ typedef struct
     uint8_t 
         state,              // Current state of the S-curve profile state machine
         complete,           // Flag indicating whether the profile generation is complete (1 = complete)
-        trajectory;         // Selected trajectory type or mode (Type 1 to 6)
-
+        trajectory,         // Selected trajectory type or mode (Type 1 to 6)
+        stopRequest;        // Profile stop command
+                        
     /* Input variables */
     float
         maxJerk,            // Maximum allowable jerk [rad/s^3]
@@ -138,6 +147,10 @@ typedef struct
         timeVelocity,       // Time for constant velocity phase [sec]
         timeAccel,          // Time for total acceleration phase (includes t_j) [sec]
         timeAccumulator;    // Elapsed time in Accumulator [sec]
+    
+    float
+        accDist,            // Acceleration distance
+        sign;               // Direction sign
 
 } MCAPP_SCURVE_PROFILE_T;
 
@@ -174,9 +187,12 @@ typedef struct
         thetaChange,        // Net angular displacement (target - initial) [rad]
         thetaInit,          // Initial position used internally [rad]
         acceleration,       // Current acceleration value [rad/s^2]
-        deceleration;       // Current deceleration value [rad/s^2]
-
+        deceleration,       // Current deceleration value [rad/s^2]
+        sign;               // Direction sign
+    
     float
+        timeDec,             // Deceleration time
+        timeAcc,             // Acceleration time
         timeAccumulator;     // Elapsed time in Accumulator [sec]
 
 } MCAPP_TRAPEZOIDAL_PROFILE_T;
@@ -196,6 +212,26 @@ typedef struct
         complete;           // Flag indicating profile completion (1 = complete)
 
 } MCAPP_RAMP_PROFILE_T;
+
+
+typedef struct
+{
+    float
+        thetaTargetInput,   // Input: Target position [rad]
+        thetaInitInput,     // Input: Initial position [rad]
+        rampTheta,           
+        deltaT,             // Time step for position update [sec]
+        maxSpeed,           // Maximum ramp speed [rad/s]
+        rampFilterConstant, // Filter coefficient for ramp filter 
+        thetaRef,           // Output: Position reference at current time [rad]
+        thetaRefPrev,       // Previous theta
+        omegaRef;           // Output: Velocity reference at current time [rad/s]
+
+    uint8_t
+        state,              // Current state of the ramp profile state machine
+        complete;           // Flag indicating profile completion (1 = complete)
+
+} MCAPP_SOFT_RAMP_PROFILE_T;
 
 // </editor-fold>
 

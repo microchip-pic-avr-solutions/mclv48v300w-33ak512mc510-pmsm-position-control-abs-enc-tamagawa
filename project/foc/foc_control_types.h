@@ -69,7 +69,7 @@ typedef struct
     float
         motionProfile_PosRef,
         motionProfile_speedRef,
-        positionRef,
+        motionProfile_accRef,
         targetPosition,
         positionRampRate,
         speedFeedforward,
@@ -85,6 +85,9 @@ typedef struct
     float 
         lockVoltage;
     
+    int32_t
+        positionRef;                /* Position reference counts, maximum value: 2,147,483,647*/
+            
     uint16_t
         openLoop,                   /* Open loop flag */
         lockTime,                   /* Lock variable for initial ramp */

@@ -56,8 +56,7 @@
 // </editor-fold>
 
 // <editor-fold defaultstate="collapsed" desc="Definitions ">
-#define MAX_TRACKING_ERROR  1.0f /*  */
-#define TRACKING_ERROR_RAMPRATE 0.1f
+#define MAX_TRACKING_ERROR  2.0f /*  */
 // </editor-fold>
 
 /**
@@ -74,6 +73,7 @@
 void MCAPP_MotionControlInit (MCAPP_MOTION_CONTROL_T *pMotionControl)
 {
     pMotionControl->state = MOTION_CONTROL_WAIT;
+    pMotionControl->profileComplete = 1;
 }
 
 
@@ -100,13 +100,13 @@ void MCAPP_MotionControlStateMachine (MCAPP_MOTION_CONTROL_T *pMotionControl)
             
             if(*(pMotionControl->pFocState) == FOC_CLOSE_LOOP)
             {
-
                 MCAPP_ResetProfile(pMotionControl);
                 pMotionControl->state = MOTION_CONTROL_RUN;
-
+                *(pMotionControl->pReferencePosition) = (*(pMotionControl->pEstimatedPosition));
+                *(pMotionControl->pSpeedFeedforward)  = 0;
+                *(pMotionControl->pAccFeedforward)  = 0;
             }
             break;
-            
             
         case MOTION_CONTROL_RUN:
              
@@ -117,16 +117,14 @@ void MCAPP_MotionControlStateMachine (MCAPP_MOTION_CONTROL_T *pMotionControl)
            
             if(pMotionControl->profileMode == PROFILE_MODE_TRACKING)
             {
-                float trackingError = estimatedPositionRadian - pMotionControl->positionCmdRadian; 
-                if(fabs(trackingError) > MAX_TRACKING_ERROR)
-                {
-                    pMotionControl->trackingCmdOffset = trackingError;
-                }
-                RampToTarget(&pMotionControl->trackingCmdOffset, 0.0f, TRACKING_ERROR_RAMPRATE);
-                
-                *(pMotionControl->pReferencePosition) = (pMotionControl->positionCmdRadian 
-                        + pMotionControl->trackingCmdOffset)* pMotionControl->radToQeiCount;
-                *(pMotionControl->pSpeedFeedforward)  = 0;
+                /* Generate soft-ramp profile for smooth command transitions */
+                pMotionControl->sRampProfile.thetaTargetInput = pMotionControl->positionCmdRadian;
+                pMotionControl->sRampProfile.thetaInitInput = estimatedPositionRadian;
+                MCAPP_SoftRampProfileGenerate(&pMotionControl->sRampProfile);
+                pMotionControl->profileComplete = 1;
+                *(pMotionControl->pReferencePosition) = pMotionControl->sRampProfile.thetaRef * pMotionControl->radToQeiCount;             
+                *(pMotionControl->pSpeedFeedforward) = pMotionControl->sRampProfile.omegaRef * RAD_PER_SEC_TO_RPM ;
+                *(pMotionControl->pAccFeedforward) = 0;
             }
             else
             {
@@ -137,7 +135,9 @@ void MCAPP_MotionControlStateMachine (MCAPP_MOTION_CONTROL_T *pMotionControl)
                         *(pMotionControl->pReferencePosition) 
                                 = pMotionControl->positionCmdRadian * pMotionControl->radToQeiCount;
                         *(pMotionControl->pSpeedFeedforward)  = 0;
-
+                        *(pMotionControl->pAccFeedforward) = 0;
+                        pMotionControl->profileComplete = 1;
+                        
                         break;
 
                     case RAMP_PROFILE:
@@ -148,6 +148,7 @@ void MCAPP_MotionControlStateMachine (MCAPP_MOTION_CONTROL_T *pMotionControl)
                         *(pMotionControl->pReferencePosition) 
                                 = pMotionControl->rampProfile.thetaRef * pMotionControl->radToQeiCount;
                         *(pMotionControl->pSpeedFeedforward) = 0;
+                        *(pMotionControl->pAccFeedforward) = 0;
 
                         break;
 
@@ -159,6 +160,7 @@ void MCAPP_MotionControlStateMachine (MCAPP_MOTION_CONTROL_T *pMotionControl)
                                 = (pMotionControl->secondProfile.thetaRef)* pMotionControl->radToQeiCount ;
                         *(pMotionControl->pSpeedFeedforward) 
                                 = pMotionControl->secondProfile.omegaRef * RAD_PER_SEC_TO_RPM;
+                        *(pMotionControl->pAccFeedforward) = 0;
                         pMotionControl->profileComplete = pMotionControl->secondProfile.complete;
 
                         break;
@@ -171,16 +173,70 @@ void MCAPP_MotionControlStateMachine (MCAPP_MOTION_CONTROL_T *pMotionControl)
                                 = (pMotionControl->sCurveProfile.thetaRefOut) * pMotionControl->radToQeiCount;
                         *(pMotionControl->pSpeedFeedforward) 
                                 = pMotionControl->sCurveProfile.omegaRef * RAD_PER_SEC_TO_RPM;
+                        *(pMotionControl->pAccFeedforward) 
+                                = pMotionControl->sCurveProfile.accRef;
                         pMotionControl->profileComplete = pMotionControl->sCurveProfile.complete;
                         break;               
                 }
-            }     
+            }      
+            if(pMotionControl->stopCmd == 1)
+            { 
+                MCAPP_SCurveProfileStop(&pMotionControl->sCurveProfile);
+                pMotionControl->positionCmdRadian = estimatedPositionRadian ;
+                pMotionControl->state = MOTION_CONTROL_STOP;
+            }
+            
+            float trackingError = estimatedPositionRadian - (*(pMotionControl->pReferencePosition))* pMotionControl->qeiCountToRad; 
+            if(fabs(trackingError) > MAX_TRACKING_ERROR)
+            {
+                pMotionControl->state = MOTION_CONTROL_FAULT;
+            }
             break;
             
         case MOTION_CONTROL_STOP:
+                if(pMotionControl->profileMode == PROFILE_MODE_TRACKING)
+                {
+                    pMotionControl->profileComplete = 1;
+                }
+                else
+                {
+                    switch(pMotionControl->profileSelect)
+                    {
+                        case FLAT_PROFILE: 
+                        case RAMP_PROFILE:
+                            pMotionControl->profileComplete = 1;
+                            break;
+
+                        case SECOND_ORDER_PROFILE:
+                            *(pMotionControl->pReferencePosition) 
+                                    = (pMotionControl->secondProfile.thetaRef)* pMotionControl->radToQeiCount ;
+                            *(pMotionControl->pSpeedFeedforward) = 0;
+                            *(pMotionControl->pAccFeedforward) = 0;
+                            pMotionControl->profileComplete = 1;
+                            break;
+
+                        case THIRD_ORDER_PROFILE:
+                            MCAPP_SCurveProfileGenerate(&pMotionControl->sCurveProfile);
+                            *(pMotionControl->pReferencePosition) 
+                                    = (pMotionControl->sCurveProfile.thetaRefOut) * pMotionControl->radToQeiCount;
+                            *(pMotionControl->pSpeedFeedforward) 
+                                    = pMotionControl->sCurveProfile.omegaRef * RAD_PER_SEC_TO_RPM;
+                            *(pMotionControl->pAccFeedforward) 
+                                    = pMotionControl->sCurveProfile.accRef;
+                            pMotionControl->profileComplete = pMotionControl->sCurveProfile.complete;
+                            break;               
+                    }
+                }
+                
+                if(pMotionControl->stopCmd == 0)
+                { 
+                    MCAPP_ResetProfile(pMotionControl);
+                    pMotionControl->state = MOTION_CONTROL_RUN;
+                }
             break;
             
-        case MOTION_CONTROL_FAULT:            
+        case MOTION_CONTROL_FAULT:    
+            pMotionControl->profileComplete = 1;
             break;
             
         default:
@@ -227,7 +283,7 @@ int16_t MCAPP_IsLoadReadyToStart (MCAPP_MOTION_CONTROL_T *pLoad)
 */
 int16_t MCAPP_IsLoadReadyToStop (MCAPP_MOTION_CONTROL_T *pLoad)
 {
-    return 1;
+    return (pLoad->profileComplete == 1) ? 1 : 0;;
 }
 
 /**
@@ -244,69 +300,75 @@ int16_t MCAPP_IsLoadReadyToStop (MCAPP_MOTION_CONTROL_T *pLoad)
 */
 void MCAPP_ResetProfile (MCAPP_MOTION_CONTROL_T *pMotionControl)
 {
-    pMotionControl->rampProfile.state = RAMP_PROFILE_INIT;
-    pMotionControl->secondProfile.state = SECOND_PROFILE_INIT;
-    pMotionControl->sCurveProfile.state = SCURVE_INIT;
+    if(pMotionControl->stopCmd == 0)
+    {
+        pMotionControl->rampProfile.state = RAMP_PROFILE_INIT;
+        pMotionControl->sRampProfile.state = SRAMP_PROFILE_INIT;
+        pMotionControl->secondProfile.state = SECOND_PROFILE_INIT;
+        pMotionControl->sCurveProfile.state = SCURVE_INIT;
+        pMotionControl->sCurveProfile.stopRequest = 0;
+    }
 }
 
 /**
-* <B> Function: void MCAPP_ProfileJog (MCAPP_MOTION_CONTROL_T *, float, float)  
-* </B>
+* <B> Function: void MCAPP_ProfileJog(MCAPP_MOTION_CONTROL_T *, float, float)</B>
 *
-* @brief Reset profile states.
+* @brief Executes a jog motion between two defined positions.
 *
-* @param Pointer to the data structure containing load parameters.
-* @param maximum target Position.
-* @param minimum target Position.
-* @return None.
+* @param pMotionControl Pointer to the motion control data structure.
+* @param position1  Start position (in Degrees).
+* @param position2  End position (in Degrees).
 * @example
-* <CODE> MCAPP_ProfileJog(&genrLoad); </CODE>
+* <CODE> MCAPP_ProfileJog(&Load, position1, position2); </CODE>
 *
 */
-void MCAPP_ProfileJog (MCAPP_MOTION_CONTROL_T *pMotionControl, float minPosition, float maxPosition)
+void MCAPP_ProfileJog (MCAPP_MOTION_CONTROL_T *pMotionControl, float position1, float position2)
 {
-    
-    if(pMotionControl->profileSelect == FLAT_PROFILE)
+    if(pMotionControl->profileComplete == 1 )
     {
         pMotionControl->jogCounter++;
         if(pMotionControl->jogCounter > pMotionControl->repeatDelay)
         {
             pMotionControl->jogCounter = 0;
+            MCAPP_ResetProfile(pMotionControl);
 
             if(pMotionControl->jogSwap == 1)
             {
-                pMotionControl->motionTargetPosition = minPosition;
+                pMotionControl->motionTargetPosition = position1;
                 pMotionControl->jogSwap = 0;
             }
             else
             {
-                pMotionControl->motionTargetPosition = maxPosition;
+                pMotionControl->motionTargetPosition = position2;
                 pMotionControl->jogSwap = 1;
             }
         }
     }
-    else
+}
+
+/**
+ * @brief Issues a point-to-point move command to a new target position.
+ *
+ * @param pMotionControl Pointer to the motion control data structure.
+ * @param targetPosition Desired end position for the move (in Degrees).
+ */
+void MCAPP_ProfileMovetoCommand (MCAPP_MOTION_CONTROL_T *pMotionControl, float targetPosition)
+{
+    if((pMotionControl->profileComplete == 1)&&(pMotionControl->motionTargetPosition != targetPosition))
     {
-        if(pMotionControl->profileComplete == 1 )
-        {
-            pMotionControl->jogCounter++;
-            if(pMotionControl->jogCounter > pMotionControl->repeatDelay)
-            {
-                pMotionControl->jogCounter = 0;
-                MCAPP_ResetProfile(pMotionControl);
-
-                if(pMotionControl->jogSwap == 1)
-                {
-                    pMotionControl->motionTargetPosition = minPosition;
-                    pMotionControl->jogSwap = 0;
-                }
-                else
-                {
-                    pMotionControl->motionTargetPosition = maxPosition;
-                    pMotionControl->jogSwap = 1;
-                }
-            }
-        } 
+        MCAPP_ResetProfile(pMotionControl);
+        pMotionControl->motionTargetPosition = targetPosition;
     }
+}
 
+/**
+ * @brief Issues a real-time tracking (follow) command for continuous position updates.
+ *
+ * @param pMotionControl Pointer to the motion control data structure.
+ * @param targetPosition Instantaneous target position (in Degrees).
+ */
+void MCAPP_ProfileFollowCommand (MCAPP_MOTION_CONTROL_T *pMotionControl, float targetPosition)
+{
+    pMotionControl->profileMode = PROFILE_MODE_TRACKING;
+    pMotionControl->motionTargetPosition = targetPosition;
 }
