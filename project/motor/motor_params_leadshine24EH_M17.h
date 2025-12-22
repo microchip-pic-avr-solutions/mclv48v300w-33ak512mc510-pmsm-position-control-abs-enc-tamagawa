@@ -107,21 +107,21 @@ extern "C" {
 #define D_CURRCNTR_ITERM    0.03703f
 
 /* Speed Control Loop Coefficients */
-/*J = J motor*/   /* fc =100Hz, PM = 50*/
-#define SPEEDCNTR_PTERM     0.0134f 
-#define SPEEDCNTR_ITERM     0.000055921f
+/*J = J motor*/   /* fc =110Hz, PM = 52*/
+#define SPEEDCNTR_PTERM     0.01396f 
+#define SPEEDCNTR_ITERM     0.000057219f
 #define SPEEDCNTR_OUTMAX    NOMINAL_CURRENT_PEAK
 
 /* Position Control Loop Coefficients */
-#define POSITION_PID_PTERM      0.0988f
-#define POSITION_PID_ITERM      0.00000730f
-#define POSITION_PID_DTERM      0.000152f
-#define POSITION_PID_DFILTER_W     2000.6f 
+#define POSITION_PID_PTERM      0.04775f
+#define POSITION_PID_ITERM      0.0f
+#define POSITION_PID_DTERM      0.000169f
+#define POSITION_PID_DFILTER_W     1600.6f 
 #define POSITION_PID_OUTMAX     NOMINAL_SPEED_RPM
 
 /* Filter constant definitions  */
 /* Velocity filter cut off frequency (unit : Hz)*/
-#define VELOCITY_FILTER_CUTOFF_FREQUENCY    100.0f 
+#define VELOCITY_FILTER_CUTOFF_FREQUENCY    110.0f 
 /******************************************************************************/
 /******************************************************************************/
 

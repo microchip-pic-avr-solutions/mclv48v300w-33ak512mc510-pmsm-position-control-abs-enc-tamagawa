@@ -148,7 +148,11 @@ void MCAPP_MC1ControlSchemeConfig(MC1APP_DATA_T *pMCData)
     pMotor->polePairs       = POLE_PAIRS;
     pMotor->Rs              = MOTOR_PER_PHASE_RESISTANCE;
     pMotor->Ls              = MOTOR_PER_PHASE_INDUCTANCE;
+    pMotor->Ld              = MOTOR_PER_PHASE_INDUCTANCE;
+    pMotor->Lq              = MOTOR_PER_PHASE_INDUCTANCE;
     pMotor->Ke              = MOTOR_BEMF_CONSTANT_ELEC;
+    pMotor->KT              = MOTOR_TORQUE_CONSTANT;
+    pMotor->J               = MOTOR_SHAFT_INERTIA;
     pMotor->NominalSpeed    = NOMINAL_SPEED_RPM;
     pMotor->MaxSpeed        = MAXIMUM_SPEED_RPM;
     pMotor->MinSpeed        = MINIMUM_SPEED_RPM;
@@ -250,6 +254,8 @@ void MCAPP_MC1ControlSchemeConfig(MC1APP_DATA_T *pMCData)
     pMCData->MCAPP_ControlSchemeInit = MCAPP_FOCInit;
     pMCData->MCAPP_ControlStateMachine = MCAPP_FOCStateMachine;
     
+    pMCData->MCAPP_EncoderService = MCAPP_TamagawaEncoderService;
+    
     pMCData->MCAPP_InputsInit = MCAPP_MeasureCurrentInit;
     pMCData->MCAPP_MeasureOffset = MCAPP_MeasureCurrentOffset;
     pMCData->MCAPP_GetProcessedInputs = MCAPP_MeasureCurrentCalibrate;
@@ -273,16 +279,20 @@ void MCAPP_MC1LoadConfig(MC1APP_DATA_T *pMCData)
 
     pLoad->sCurveProfile.maxAcceleration = SCURVE_PROFILE_MAX_ACCELERATION;
     pLoad->sCurveProfile.maxJerk    = SCURVE_PROFILE_MAX_JERK;
-    pLoad->sCurveProfile.maxSpeed   = (float)(SCURVE_PROFILE_MAX_VELOCITY*2*M_PI/60.0f);
+    pLoad->sCurveProfile.maxSpeed   = (float)(SCURVE_PROFILE_MAX_VELOCITY*M_PI/30.0f);
     pLoad->sCurveProfile.deltaT    = MC1_LOOPTIME_SEC;
     
     pLoad->secondProfile.maxAcceleration = TRAPEZOIDAL_PROFILE_MAX_ACCELERATION;
     pLoad->secondProfile.maxDeceleration = TRAPEZOIDAL_PROFILE_MAX_DECELERATION;
-    pLoad->secondProfile.maxSpeed        = (float)(TRAPEZOIDAL_PROFILE_MAX_VELOCITY*2*M_PI/60.0f);
+    pLoad->secondProfile.maxSpeed        = (float)(TRAPEZOIDAL_PROFILE_MAX_VELOCITY*M_PI/30.0f);
     pLoad->secondProfile.deltaT         = MC1_LOOPTIME_SEC;
     
-    pLoad->rampProfile.maxSpeed = (float)(TRAPEZOIDAL_PROFILE_MAX_VELOCITY*M_PI/30.0f);
+    pLoad->rampProfile.maxSpeed = (float)(RAMP_PROFILE_MAX_VELOCITY*M_PI/30.0f);
     pLoad->rampProfile.deltaT  = MC1_LOOPTIME_SEC;
+    
+    pLoad->sRampProfile.maxSpeed = (float)(RAMP_PROFILE_MAX_VELOCITY*M_PI/30.0f);
+    pLoad->sRampProfile.deltaT  = MC1_LOOPTIME_SEC;
+    pLoad->sRampProfile.rampFilterConstant = K_SRAMP_FILTER;
     
     pLoad->maxTargetPosition = TARGET_POS_MAX;
     pLoad->minTargetPosition = TARGET_POS_MIN;
@@ -302,7 +312,6 @@ void MCAPP_MC1LoadConfig(MC1APP_DATA_T *pMCData)
     
     pLoad->brake.brakePWM_Period = AUX_PWM_LOOPTIME_TCY;
     MCAPP_BrakingInit(&pLoad->brake);
-    
     pLoad->brake.pVdc = &pMotorInputs->measureVdc.value;
     pLoad->brake.pIqRef = &pControlScheme->ctrlParam.iqRef;
     pLoad->brake.pIdRef = &pControlScheme->ctrlParam.idRef;
@@ -312,6 +321,7 @@ void MCAPP_MC1LoadConfig(MC1APP_DATA_T *pMCData)
     pLoad->pEstimatedPosition = &pControlScheme->encoder.positionCountOut;
     pLoad->pReferencePosition = &pControlScheme->ctrlParam.motionProfile_PosRef;
     pLoad->pSpeedFeedforward = &pControlScheme->ctrlParam.motionProfile_speedRef;  
+    pLoad->pAccFeedforward = &pControlScheme->ctrlParam.motionProfile_accRef;
     pLoad->pFocState = &pControlScheme->focState;
     
 	pMCData->MCAPP_LoadInit = MCAPP_MotionControlInit;
@@ -334,6 +344,7 @@ void MCAPP_MC1LoadStartTransition(MCAPP_CONTROL_SCHEME_T *pControlScheme,
 {
     pControlScheme->focState = FOC_INIT; 
     pLoad->state = MOTION_CONTROL_WAIT;
+    pLoad->stopCmd = 0;
 }
 
 /**

@@ -105,6 +105,33 @@ void MCAPP_TrapezoidalProfileGenerate(MCAPP_TRAPEZOIDAL_PROFILE_T *);
 */
 void MCAPP_RampProfileGenerate(MCAPP_RAMP_PROFILE_T *);
 
+/**
+* <B> Function: void MCAPP_SCurveProfileStop (MCAPP_SCURVE_PROFILE_T *) </B>
+*
+* @brief Resets internal state and triggers jerk-limited S-Curve stopping profile
+*        to decelerate the motor to a controlled stop.
+*
+* @param Pointer to the data structure containing S-Curve parameters.
+* @return none.
+* @example
+* <CODE> MCAPP_SCurveProfileStop(&sCurveProfile); </CODE>
+*
+*/
+void MCAPP_SCurveProfileStop(MCAPP_SCURVE_PROFILE_T *);
+
+/**
+* <B> Function: void MCAPP_SoftRampProfileGenerate (MCAPP_SOFT_RAMP_PROFILE_T *) </B>
+*
+* @brief Generate ramp-filtered position profile for smooth command transitions
+*
+* @param Pointer to the data structure containing soft ramp profile parameters
+* @return none.
+* @example
+* <CODE> MCAPP_SoftRampProfileGenerate(&srampProfile); </CODE>
+*
+*/
+void MCAPP_SoftRampProfileGenerate(MCAPP_SOFT_RAMP_PROFILE_T *);
+
 // </editor-fold>
 
 #ifdef	__cplusplus

@@ -171,6 +171,8 @@ typedef struct
     float   inMeasure;
     /** Output of the PI controller */
     float   output;
+    /** Feedforward term */
+    float   feedForwardTerm;
 } MC_PI_T;
 
 // </editor-fold>

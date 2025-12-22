@@ -231,6 +231,11 @@ typedef struct
  * @brief  Configures the Absolute Encoder Interface parameters. 
  */
 void MCAPP_TamagawaEncoder_Config(MCAPP_TAMAGAWA_ENCODER_T *);
+
+/**
+* @brief Executes the Tamagawa absolute encoder service routine.
+*/
+void MCAPP_TamagawaEncoderService(MCAPP_TAMAGAWA_ENCODER_T *);
 /**
  * @brief  Initializes the Absolute Encoder Interface state variables.
  */
