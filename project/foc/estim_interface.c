@@ -1,9 +1,8 @@
 // <editor-fold defaultstate="collapsed" desc="Description/Instruction ">
 /**
- * @file estim_pll.c
+ * @file estim_interface.c
  *
- * @brief This module implements PLL Estimator.
- * This is a sensor-less speed observer based on motor back EMF.
+ * @brief This module provides the interface for the speed and position estimator.
  *
  * Component: ESTIMATOR
  *

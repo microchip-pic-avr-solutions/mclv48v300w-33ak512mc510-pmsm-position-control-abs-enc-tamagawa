@@ -89,7 +89,10 @@ extern "C" {
 
 
 /* Home offset from zero position, in QEI counts */
-#define HOME_OFFSET_COUNTS    HOME_OFFSET_DEGREES * ENCODER_CPR/360.0f
+#define HOME_OFFSET_COUNTS    (HOME_OFFSET_DEGREES * ENCODER_CPR/360.0f)  
+
+/* Motor torque constant KT */    
+#define MOTOR_TORQUE_CONSTANT       (float)(1.5f*POLE_PAIRS*MOTOR_BEMF_CONSTANT_ELEC)
    
 /* Velocity filter parameters  */    
 #define TAU_VELESTIM                (float)(1.0f/(2.0f*M_PI*VELOCITY_FILTER_CUTOFF_FREQUENCY))
@@ -110,6 +113,9 @@ extern "C" {
 /* Motion parameters */  
 #define REPEAT_MOTION_DELAY     (float)(REPEAT_MOTION_DELAY_SEC/MC1_LOOPTIME_SEC)
     
+/* S Ramp Filter parameters */
+#define TAU_SRAMP_FILTER          (float)(1.0f/(2.0f*M_PI*8.0f))
+#define K_SRAMP_FILTER            (float)(MC1_LOOPTIME_SEC/(MC1_LOOPTIME_SEC+TAU_SRAMP_FILTER))    
 // </editor-fold>
 
 #ifdef __cplusplus

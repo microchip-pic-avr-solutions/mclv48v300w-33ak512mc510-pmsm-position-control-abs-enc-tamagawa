@@ -73,6 +73,8 @@ extern "C" {
     
 #define MCAPP_CONTROL_SCHEME_T              MCAPP_FOC_T
     
+#define MCAPP_ENCODER      MCAPP_TAMAGAWA_ENCODER_T
+    
 // </editor-fold>
     
 typedef enum
@@ -138,6 +140,9 @@ typedef struct
     /* Function pointers for control scheme */
     void (*MCAPP_ControlSchemeInit) (MCAPP_CONTROL_SCHEME_T *);
     void (*MCAPP_ControlStateMachine) (MCAPP_CONTROL_SCHEME_T *);
+    
+    /* Function pointers for encoder service */
+    void (*MCAPP_EncoderService) (MCAPP_ENCODER *);
     
     /* Function pointers for load */
     void (*MCAPP_LoadStateMachine) (MCAPP_LOAD_T *);

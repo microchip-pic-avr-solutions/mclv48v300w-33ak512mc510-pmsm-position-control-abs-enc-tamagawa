@@ -247,7 +247,7 @@ pipeline {
                 sendMail(
                     mailId: "${env.NOTIFICATION_EMAIL}",
                     subject: "Successful Pipeline: ${currentBuild.fullDisplayName}",
-                    body: "Something is right with ${env.BUILD_URL}"
+                    body: "Build Succesful ${env.BUILD_URL}"
                 )
             }
         }
@@ -256,7 +256,7 @@ pipeline {
                 sendMail(
                     mailId: "${env.NOTIFICATION_EMAIL}",
                     subject: "Failure Pipeline: ${currentBuild.fullDisplayName}",
-                    body: "Something is right with ${env.BUILD_URL}"
+                    body: "Something is wrong with ${env.BUILD_URL}"
                 )
             }
         }

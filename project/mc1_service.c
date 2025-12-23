@@ -60,7 +60,7 @@
 // </editor-fold>
 
 // <editor-fold defaultstate="collapsed" desc="Definitions ">
-#define POT_FILTER_COEF 0.001f /* Filter coefficient for potentiometer */
+#define POT_FILTER_COEF 0.2f /* Filter coefficient for potentiometer */
 // </editor-fold>
 
 // <editor-fold defaultstate="expanded" desc="VARIABLES ">
@@ -96,6 +96,8 @@ static void MC1APP_StateMachine(MC1APP_DATA_T *pMCData)
     MCAPP_LOAD_T *pLoad = pMCData->pLoad;
  
     MCAPP_MC1ReceivedDataProcess(pMCData);
+    
+    pMCData->MCAPP_EncoderService(&pControlScheme->encoder);
     
     switch(pMCData->appState)
     {
@@ -175,6 +177,7 @@ static void MC1APP_StateMachine(MC1APP_DATA_T *pMCData)
         {
             /* Exit loop if motor not run */
             pMCData->appState = MCAPP_LOAD_STOP_READY_CHECK;
+            pMCData->load.stopCmd = 1;
         }
         
         break;
@@ -210,7 +213,6 @@ static void MC1APP_StateMachine(MC1APP_DATA_T *pMCData)
         break;     
 
     } /* end of switch-case */
-    
     
     /* Fault Handler */
     if ((pControlScheme->faultStatus == 1)||(pMCData->appState == MCAPP_FAULT))
@@ -326,7 +328,6 @@ void MCAPP_MC1InputBufferSet(int16_t runCmd , int16_t profileModeChange)
 * <CODE> MCAPP_MC1ReceivedDataProcess(&mc); </CODE>
 *
 */
-
 static void MCAPP_MC1ReceivedDataProcess(MC1APP_DATA_T *pMCData)
 {
     MCAPP_CONTROL_SCHEME_T *pControlScheme = pMCData->pControlScheme;
@@ -351,15 +352,20 @@ static void MCAPP_MC1ReceivedDataProcess(MC1APP_DATA_T *pMCData)
     MCAPP_InterfaceAPIData(pMCData);
     
     if(pMCData->load.profileMode == PROFILE_MODE_REPEAT)
-    {
+    {   /* Target position alternates between startPosition and endPosition*/
         float startPosition = pMCData->positionCmdDegree1 ;
         float endPosition = pMCData->positionCmdDegree2 ;
         MCAPP_ProfileJog(&pMCData->load, startPosition, endPosition);
     }    
     else if(pMCData->load.profileMode == PROFILE_MODE_TRACKING)
+    {   /*Target position follows the potentiometer input*/
+        float targetPosition = pMCData->positionCmdDegree1 + 
+                (pMCData->positionCmdDegree2 - pMCData->positionCmdDegree1) * potValueNormalized;
+        MCAPP_ProfileFollowCommand(&pMCData->load, targetPosition);
+    }
+    else if(pMCData->load.profileMode == PROFILE_MODE_SINGLE)
     {
-        pMCData->load.motionTargetPosition =  pMCData->positionCmdDegree1 + 
-                ((pMCData->positionCmdDegree2- pMCData->positionCmdDegree1) * potValueNormalized) ;
+        MCAPP_ProfileMovetoCommand(&pMCData->load, pMCData->positionCmdDegree2);
     }
 
     pMotorInputs->measureVdc.value = pMotorInputs->measureVdc.count * MC1_PEAK_VOLTAGE/MAX_ADC_COUNT;

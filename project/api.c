@@ -94,35 +94,44 @@ void MCAPP_InterfaceAPIData(MC1APP_DATA_T *pMCData)
     {
         apiData.profileMode = PROFILE_MODE_TRACKING;
     }
-    
-    if(pMCData->load.profileMode != apiData.profileMode)
+
+    if((pMCData->load.profileMode != apiData.profileMode)&&(pMCData->load.profileComplete))
     {
         MCAPP_ResetProfile(&pMCData->load);
         pMCData->load.profileMode = apiData.profileMode;
     }
     
-    if(pMCData->load.profileSelect != apiData.motionProfile)
+    if((pMCData->load.profileSelect != apiData.motionProfile)&&(pMCData->load.profileComplete))
     {
         MCAPP_ResetProfile(&pMCData->load);
         pMCData->load.profileSelect = apiData.motionProfile;
     }
-
+   
     if((pMCData->controlScheme.controlMode) != apiData.controlMode)
     {
         MCAPP_ResetProfile(&pMCData->load);
         pMCData->controlScheme.controlMode = apiData.controlMode;
     }
     
-    pMCData->load.rampProfile.maxSpeed = apiData.MaxVelocity * RPM_TO_RAD_PER_SEC ;
-    
-    pMCData->load.secondProfile.maxSpeed = apiData.MaxVelocity*RPM_TO_RAD_PER_SEC ;
-    pMCData->load.secondProfile.maxAcceleration = apiData.MaxAcceleration ;
-    pMCData->load.secondProfile.maxDeceleration = apiData.MaxDeceleration ;
-    
-    pMCData->load.sCurveProfile.maxSpeed = apiData.MaxVelocity * RPM_TO_RAD_PER_SEC ;
-    pMCData->load.sCurveProfile.maxAcceleration = apiData.MaxAcceleration ;
-    pMCData->load.sCurveProfile.maxJerk = apiData.MaxJerk;
-    
+    if(apiData.enableMotionParamUpdate)
+    {
+        float MaxVelocityRadpSec =  apiData.MaxVelocity * RPM_TO_RAD_PER_SEC;
+
+        SaturateFloat( &apiData.MaxAcceleration, 1.0f, (0.99f*MaxVelocityRadpSec/pMCData->load.sCurveProfile.deltaT)  );
+        SaturateFloat( &apiData.MaxDeceleration, 1.0f, (0.99f*MaxVelocityRadpSec/pMCData->load.sCurveProfile.deltaT)  );
+
+        pMCData->load.rampProfile.maxSpeed = MaxVelocityRadpSec;
+
+        pMCData->load.secondProfile.maxSpeed = MaxVelocityRadpSec ;
+        pMCData->load.secondProfile.maxAcceleration = apiData.MaxAcceleration ;
+        pMCData->load.secondProfile.maxDeceleration = apiData.MaxDeceleration ;
+
+        pMCData->load.sCurveProfile.maxSpeed = MaxVelocityRadpSec ;
+        pMCData->load.sCurveProfile.maxAcceleration = apiData.MaxAcceleration ;
+
+        SaturateFloat( &apiData.MaxJerk, 1.0f, (0.99f*pMCData->load.sCurveProfile.maxAcceleration/pMCData->load.sCurveProfile.deltaT)  );
+        pMCData->load.sCurveProfile.maxJerk = apiData.MaxJerk;
+    }
     /* Get API data */
     apiData.positionRefDegree = (pMCData->controlScheme.ctrlParam.positionRef)*(360.0f/ENCODER_CPR);
     apiData.positionMeasureDegree = ((float)pMCData->controlScheme.encoder.positionCountOut)*(360.0f/ENCODER_CPR);

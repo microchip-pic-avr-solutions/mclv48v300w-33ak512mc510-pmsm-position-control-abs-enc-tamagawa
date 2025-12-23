@@ -101,8 +101,8 @@ void MC_TransformClarkeInverseSwappedInput( const MC_ALPHABETA_T *pAlphaBeta,
 void MC_TransformParkInverse( const MC_DQ_T *pDQ, const MC_SINCOS_T *pSinCos,
                                                     MC_ALPHABETA_T *pAlphaBeta)
 {
-    pAlphaBeta->alpha =  (float)(pDQ->d * pSinCos->cos - pDQ->q * pSinCos->sin);
-    pAlphaBeta->beta  =  (float)(pDQ->d * pSinCos->sin + pDQ->q * pSinCos->cos);
+    pAlphaBeta->alpha =  (float)(pDQ->d * pSinCos->cosx - pDQ->q * pSinCos->sinx);
+    pAlphaBeta->beta  =  (float)(pDQ->d * pSinCos->sinx + pDQ->q * pSinCos->cosx);
 }
 
 /**
@@ -123,8 +123,8 @@ void MC_TransformParkInverse( const MC_DQ_T *pDQ, const MC_SINCOS_T *pSinCos,
 void MC_TransformPark( const MC_ALPHABETA_T *pAlphaBeta,
                                        const MC_SINCOS_T *pSinCos, MC_DQ_T *pDQ)
 {
-    pDQ->d = (pAlphaBeta->alpha * pSinCos->cos) + (pAlphaBeta->beta * pSinCos->sin);
-    pDQ->q = (-pAlphaBeta->alpha * pSinCos->sin) + (pAlphaBeta->beta * pSinCos->cos);
+    pDQ->d = (pAlphaBeta->alpha * pSinCos->cosx) + (pAlphaBeta->beta * pSinCos->sinx);
+    pDQ->q = (-pAlphaBeta->alpha * pSinCos->sinx) + (pAlphaBeta->beta * pSinCos->cosx);
 }
 
 /**

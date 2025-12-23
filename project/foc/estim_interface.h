@@ -63,7 +63,6 @@ extern "C" {
 
         
 // <editor-fold defaultstate="collapsed" desc="DEFINITIONS ">
-//#define CALIB_ESTIM_PLL  
 
     
 // </editor-fold>
